@@ -1,4 +1,9 @@
 # PySpark Structured Streaming with Kafka
+**Submitted by:**
+* Adi Shacham - 212533301
+* Hadar Beniflach - 212550982
+
+
 
 Real-time data streaming project built with **PySpark 4.3.0 Structured Streaming**, **Apache Kafka** (Docker), and **Jupyter Notebook** on Windows.
 
