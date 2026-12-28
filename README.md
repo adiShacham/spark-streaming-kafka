@@ -17,11 +17,8 @@ The project contains two parts:
 ## Project Structure
 ```text
 .
-├── .gitignore
 ├── README.md
-├── requirements.txt
 ├── ev_producer.py
-├── ev_streaming.ipynb
 ├── ev_streaming_executed.ipynb
 ├── wikimedia/
 │   ├── wikimedia_windows.ipynb
@@ -33,8 +30,6 @@ The project contains two parts:
 ```
 
 Excluded from Git (kept locally): `.env` (Wikimedia access token), `.venv*`, `input/*.csv`, `hadoop/`, `checkpoints/`, and `*.zip`.
-
----
 
 ## Part 1: Wikimedia Recent Changes Stream
 - Reads live events using a personal token stored locally in `.env` as `WIKIMEDIA_ACCESS_TOKEN`.
@@ -76,12 +71,10 @@ Excluded from Git (kept locally): `.env` (Wikimedia access token), `.venv*`, `in
 
 ![Wikimedia GROUP BY Outputs](screenshots/wikimedia_groupby.png)
 
----
-
 ## Part 2: Electric Vehicle Population Streaming
 - **Dataset:** `Electric_Vehicle_Population_Data.csv` (150,482 data rows, 17 columns; placed locally at `input/Electric_Vehicle_Population_Data.csv`, not committed).
 - **Producer (`ev_producer.py`):** Standalone Python script reading the CSV via `csv.DictReader` (relative path, UTF-8) and sending all rows as JSON to the Kafka topic `electric_vehicles` on `localhost:9092`, flushing once at the end.
-- **Consumer (`ev_streaming.ipynb` / `ev_streaming_executed.ipynb`):** Parses all 17 fields explicitly as strings and converts numeric columns with `try_cast` (empty strings become `NULL`). Consumes and writes the stream to the console (plus a `memory` sink sample for readable notebook output).
+- **Consumer (`ev_streaming_executed.ipynb`):** Parses all 17 fields explicitly as strings and converts numeric columns with `try_cast` (empty strings become `NULL`). Consumes and writes the stream to the console (plus a `memory` sink sample for readable notebook output).
 - **Aggregation:** Filters `Model Year == 2023` (the only year column in the dataset), groups by `City`, counts vehicles, orders descending (ties broken alphabetically by city name), limits to top 3, and outputs in `complete` mode.
 
 ### Results & Cross-Check
@@ -100,17 +93,15 @@ Verified against a direct Python `csv.DictReader` count on the raw CSV (`CROSS-C
 ### Screenshot
 ![EV Streaming Top 3 and Cross-Check](screenshots/ev_top3.png)
 
----
-
 ## How to Run Locally
 1. Start Kafka via Docker on `localhost:9092` (`kafka_container`).
 2. Create a Python 3.11 virtual environment and install dependencies:
    ```bash
-   pip install -r requirements.txt
+   pip install pyspark==4.3.0 kafka-python==3.0.13 sseclient==0.0.27 requests==2.34.2 jupyter nbformat nbconvert
    ```
 3. For Part 1, store your Wikimedia token locally in `.env` (`WIKIMEDIA_ACCESS_TOKEN=...`) and run `wikimedia/wikimedia_windows.ipynb`.
-4. For Part 2, download `Electric_Vehicle_Population_Data.csv` into `input/`, run:
+4. For Part 2, download `Electric_Vehicle_Population_Data.csv` into `input/` and run:
    ```bash
    python ev_producer.py
    ```
-   and then execute `ev_streaming.ipynb`.
+5. Open `ev_streaming_executed.ipynb` in Jupyter and run all cells.
